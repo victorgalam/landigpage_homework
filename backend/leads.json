@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ויקי גלאם",
+    "phone": "0522959125",
+    "email": "victorgalam2001@gmail.com",
+    "message": "",
+    "source": "website_main_contact",
+    "productInterest": "ייעוץ כללי",
+    "status": "new",
+    "createdAt": "2026-01-07T00:54:34.017Z",
+    "updatedAt": "2026-01-07T00:54:34.017Z",
+    "_id": "1767747274017"
+  },
+  {
+    "name": "ויקטור גלאם",
+    "phone": "0522959125",
+    "email": "",
+    "message": "היי דנה, אשמח לפרטים לגבי סיור מעיינות בוטיק",
+    "source": "website_main_contact",
+    "productInterest": "סיור מעיינות בוטיק",
+    "status": "new",
+    "createdAt": "2026-01-07T00:57:09.749Z",
+    "updatedAt": "2026-01-07T00:57:09.749Z",
+    "_id": "1767747429749"
+  }
+]

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניהול לידים - DANA.TRAILS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Assistant', sans-serif; background-color: #f3f4f6; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-8">
+    <div class="max-w-6xl mx-auto">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">דנה מדריכת טיולים</h1>
+                <p class="text-gray-500">מערכת ניהול פניות</p>
+            </div>
+            <div class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow-md">
+                סה"כ לידים: <span id="leadsCount" class="font-bold">0</span>
+            </div>
+        </header>
+
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-right">
+                    <thead class="bg-gray-100 text-gray-600 border-b border-gray-200">
+                        <tr>
+                            <th class="p-4 font-semibold">תאריך</th>
+                            <th class="p-4 font-semibold">שם מלא</th>
+                            <th class="p-4 font-semibold">טלפון</th>
+                            <th class="p-4 font-semibold">אימייל</th>
+                            <th class="p-4 font-semibold">עניין במוצר</th>
+                            <th class="p-4 font-semibold">הודעה</th>
+                            <th class="p-4 font-semibold">סטטוס</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTable" class="divide-y divide-gray-100">
+                        <!-- Rows will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchLeads() {
+            try {
+                const response = await fetch('/api/leads');
+                const leads = await response.json();
+                renderLeads(leads);
+            } catch (error) {
+                console.error('Error loading leads:', error);
+                document.getElementById('leadsTable').innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">שגיאה בטעינת הנתונים. וודא שהשרת רץ.</td></tr>';
+            }
+        }
+
+        function renderLeads(leads) {
+            document.getElementById('leadsCount').innerText = leads.length;
+            const tbody = document.getElementById('leadsTable');
+            tbody.innerHTML = '';
+
+            leads.forEach(lead => {
+                const date = new Date(lead.createdAt).toLocaleDateString('he-IL', { 
+                    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                
+                const statusColors = {
+                    'new': 'bg-blue-100 text-blue-800',
+                    'contacted': 'bg-yellow-100 text-yellow-800',
+                    'converted': 'bg-green-100 text-green-800',
+                    'closed': 'bg-gray-100 text-gray-800'
+                };
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 transition-colors duration-150';
+                tr.innerHTML = `
+                    <td class="p-4 text-gray-500 text-sm whitespace-nowrap">${date}</td>
+                    <td class="p-4 font-medium text-gray-900">${lead.name}</td>
+                    <td class="p-4 text-gray-700 font-mono text-sm">
+                        <a href="tel:${lead.phone}" class="hover:text-blue-600">${lead.phone || '-'}</a>
+                    </td>
+                    <td class="p-4 text-gray-500 text-sm">
+                        <a href="mailto:${lead.email}" class="hover:text-blue-600">${lead.email || '-'}</a>
+                    </td>
+                    <td class="p-4"><span class="px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-600">${lead.productInterest}</span></td>
+                    <td class="p-4 text-gray-600 max-w-xs truncate" title="${lead.message || ''}">${lead.message || '-'}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColors[lead.status] || 'bg-gray-100'}">
+                            ${lead.status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        fetchLeads();
+        // Refresh every 30 seconds
+        setInterval(fetchLeads, 30000);
+    </script>
+</body>
+</html>
